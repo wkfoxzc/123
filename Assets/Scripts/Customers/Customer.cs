@@ -90,7 +90,6 @@ public class Customer : MonoBehaviour
                 {
                     transform.position = new Vector3(SitPoint.x, SitPoint.y, 0f);
                     atSeat = true;
-                    if (seat != null) seat.SetChairVisible(false);
                     state = CustomerState.Ordering;
                     timer = 0.6f;
                 }
@@ -151,7 +150,6 @@ public class Customer : MonoBehaviour
                 {
                     transform.position = new Vector3(SitPoint.x, SitPoint.y, 0f);
                     atSeat = true;
-                    if (seat != null) seat.SetChairVisible(false);
                     carry.enabled = false;
                     timer = 1.6f;
                     state = CustomerState.Eating;
@@ -258,7 +256,6 @@ public class Customer : MonoBehaviour
         if (atSeat && seat != null)
         {
             // đang ngồi: đứng dậy, bước ra ô cạnh ghế trước khi tìm đường
-            // (ghế vẫn ẩn tới khi khách bước ra khỏi ghế)
             atSeat = false;
             leavingSeat = true;
             pendingTarget = target;
@@ -279,7 +276,6 @@ public class Customer : MonoBehaviour
         {
             if (seat != null && !WalkTo(seat.ApproachPosition, dt)) return false;
 
-            if (seat != null) seat.SetChairVisible(true);
             leavingSeat = false;
             var nav = NavGridRef.I;
             path = nav != null ? nav.FindPath(transform.position, pendingTarget) : null;

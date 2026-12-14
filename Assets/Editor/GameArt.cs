@@ -146,6 +146,9 @@ public static class GameArt
         Save("ui_icon_clock", UiClock());
         Save("ui_icon_sun", UiSun());
         Save("fx_flame", Flame());
+        Save("fx_flame_0", FlameFrame(0));
+        Save("fx_flame_1", FlameFrame(1));
+        Save("fx_flame_2", FlameFrame(2));
         Save("fx_spark", Spark());
         Save("fx_smoke", Smoke());
 
@@ -2974,14 +2977,18 @@ public static class GameArt
         return c;
     }
 
-    static Canvas Flame()
+    static Canvas Flame() => FlameFrame(0);
+
+    static Canvas FlameFrame(int frame)
     {
         var c = New(16, 16);
-        c.Ellipse(8f, 5f, 4.5f, 4f, Fire3);
-        c.Ellipse(8f, 6f, 3.2f, 3.2f, Fire2);
-        c.Ellipse(8f, 7f, 1.8f, 2.2f, Fire1);
-        c.Set(8, 12, Fire2);
-        c.Set(7, 11, Fire3);
+        float lift = frame == 1 ? 1f : (frame == 2 ? -0.5f : 0f);
+        float lean = frame == 1 ? 0.7f : (frame == 2 ? -0.7f : 0f);
+        c.Ellipse(8f + lean * 0.35f, 5f + lift * 0.35f, 4.5f, 4f, Fire3);
+        c.Ellipse(8f + lean * 0.55f, 6f + lift * 0.65f, 3.2f, 3.2f, Fire2);
+        c.Ellipse(8f + lean * 0.8f, 7f + lift, 1.8f, 2.2f, Fire1);
+        c.Set(8 + (frame == 1 ? 1 : 0), 12, Fire2);
+        c.Set(7 + (frame == 2 ? 1 : 0), 11, Fire3);
         return c;
     }
 

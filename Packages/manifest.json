@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.coplaydev.unity-mcp": "file:C:/Users/Admin/Downloads/unity-mcp-beta/unity-mcp-beta/MCPForUnity",
     "com.gamelovers.mcp-unity": "file:../../UnityPackages/mcp-unity",
     "com.unity.2d.animation": "16.0.1",
     "com.unity.2d.aseprite": "6.0.0",

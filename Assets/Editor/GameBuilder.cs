@@ -19,6 +19,7 @@ public static class GameBuilder
     /// <summary>Bật để scene có DevTools tự chơi thử (tắt khi nộp bài).</summary>
     static readonly bool IncludeDevTools = false;
 
+    static bool preserveArtForLayoutBuild;
     static NavGrid nav;
     static Transform root;
 
@@ -30,16 +31,17 @@ public static class GameBuilder
     const float StationY = 19.2f;      // dãy bếp sát tường
     const float PantryFrontY = 16.2f;  // hàng thùng nguyên liệu phía trước
     const float CounterY = 14f;
-    const float CameraSize = 8.4f;
-    static readonly Vector3 CameraPos = new Vector3(20.5f, 13.2f, -10f);
-    static readonly float[] PantryX = { 7.5f, 10.5f };
-    static readonly float[] StationX = { 17.5f, 20.5f, 23.5f, 26.5f, 29.5f };
-    static readonly float[] TrashX = { 14.5f, 32.5f };
+    const float CameraSize = 11.25f;
+    static readonly Vector3 CameraPos = new Vector3(20f, 11.25f, -10f);
+    static readonly float[] PantryX = { 8.5f, 11.5f };
+    static readonly float[] StationX = { 15.5f, 18.5f, 21.5f, 24.5f, 27.5f };
+    static readonly float[] TrashX = { 6.5f, 30.5f };
     static readonly float[] SlotX = { 12.5f, 16.5f, 20.5f, 24.5f, 28.5f };
     static readonly Vector2[] TablePos =
     {
         new Vector2(11f, 10.3f), new Vector2(17f, 10.3f), new Vector2(23f, 10.3f), new Vector2(29f, 10.3f),
         new Vector2(11f, 6.5f), new Vector2(17f, 6.5f), new Vector2(23f, 6.5f), new Vector2(29f, 6.5f),
+        new Vector2(14f, 2.8f), new Vector2(20f, 2.8f), new Vector2(26f, 2.8f),
     };
 
     [MenuItem("Tools/BepTruong/Build All")]
@@ -79,19 +81,27 @@ public static class GameBuilder
         EditorBuildSettings.scenes = list.ToArray();
     }
 
+    [MenuItem("Tools/BepTruong/Build Restaurant Layout (Preserve Art)")]
+    public static void BuildRestaurantLayoutPreserveArt()
+    {
+        preserveArtForLayoutBuild = true;
+        try { BuildGame(); }
+        finally { preserveArtForLayoutBuild = false; }
+    }
+
     [MenuItem("Tools/BepTruong/Build Game")]
     public static void BuildGame()
     {
         // 0. sinh art
-        GameArt.GenerateAll();
+        if (!preserveArtForLayoutBuild) GameArt.GenerateAll();
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
 
         ConfigureTransparencySort();
         PlayerSettings.runInBackground = true;
         PlayerSettings.productName = "Bep Truong Giua Rung Tham";
         PlayerSettings.companyName = "Game Design 2026";
-        PlayerSettings.defaultScreenWidth = 1280;
-        PlayerSettings.defaultScreenHeight = 720;
+        PlayerSettings.defaultScreenWidth = 1920;
+        PlayerSettings.defaultScreenHeight = 1080;
         PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
         PlayerSettings.resizableWindow = true;
 
@@ -185,7 +195,7 @@ public static class GameBuilder
     {
         if (!System.IO.File.Exists(GameArt.Folder + "/menu_bg.png"))
         {
-            GameArt.GenerateAll();
+            if (!preserveArtForLayoutBuild) GameArt.GenerateAll();
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         }
 
@@ -236,7 +246,7 @@ public static class GameBuilder
             new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -88f), new Vector2(1800f, 84f));
 
         UILabel(canvasGo.transform, "Subtitle",
-            "Một đầu bếp vụng về, một con rồng đòi nợ — và 5 ngày để trả hết.",
+            "Một đầu bếp vụng về, một con rồng đòi nợ — và 3 ngày để trả hết.",
             38, TextAnchor.MiddleCenter, dim,
             new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -186f), new Vector2(1600f, 44f));
 
@@ -385,6 +395,7 @@ public static class GameBuilder
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = new Color(0.05f, 0.07f, 0.08f, 1f);
         cam.transform.position = CameraPos;
+        cam.transform.rotation = Quaternion.identity;
 
         camGo.AddComponent<AudioListener>();
         camGo.AddComponent<UniversalAdditionalCameraData>();
@@ -406,7 +417,7 @@ public static class GameBuilder
         blocker.transform.position = new Vector3(20f, CounterY + 0.5f, 0f);
         AddBox(blocker, new Vector2(40f, 1f), Vector2.zero);
 
-        // 5 ô phục vụ
+        // 5 ô phục vụ ngang quầy
         for (int i = 0; i < SlotX.Length; i++)
         {
             var slotGo = MakeSprite("ServiceSlot_" + (i + 1), "prop_slot_tray", new Vector2(SlotX[i], CounterY), 5, root);
@@ -499,6 +510,8 @@ public static class GameBuilder
             // khi có khách ngồi thì renderer ghế được ẩn (xem Customer/TableSeat)
             var north = new Vector2(p.x, p.y + 1.5f);
             var northChair = MakeSprite("ChairN", "prop_chair", north, 0, root);
+            // Ghế là vật cản thật: khách đi tới ô cạnh ghế, không đi xuyên ghế.
+            BlockTiles(north.x, north.y, 1f, 1f);
 
             var seatGo = new GameObject("Seat_" + (seatIndex + 1));
             seatGo.transform.SetParent(root, false);
@@ -520,6 +533,8 @@ public static class GameBuilder
         AddDecor("Barrel2", "prop_barrel", new Vector2(34.7f, 5.4f));
         AddDecor("Crate2", "prop_crate", new Vector2(34.7f, 8.4f));
         AddDecor("Plant2", "prop_plant", new Vector2(34.7f, 11.6f));
+        MakeSprite("Torch3", "prop_torch", new Vector2(1.6f, 9f), 0, root);
+        MakeSprite("Torch4", "prop_torch", new Vector2(38.4f, 9f), 0, root);
 
         // cửa
         MakeSprite("Door", "prop_door", new Vector2(39.2f, 4.5f), 0, root);

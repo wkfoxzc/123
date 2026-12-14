@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -231,7 +231,7 @@ public class Hud : MonoBehaviour
         // ---------- NGÀY ----------
         var day = Card(parent, "DayCard", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(Pad, Top), new Vector2(322f, CardH));
         Icon(day, "ui_icon_sun", 12f, 18f, 48f);
-        dayText = Label(day, "Day", "NGÀY 1/5", 34, TextAnchor.MiddleLeft, Ink,
+        dayText = Label(day, "Day", "NGÀY 1/3", 34, TextAnchor.MiddleLeft, Ink,
             new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(70f, -12f), new Vector2(240f, 34f), FontStyle.Normal);
         daySubText = Label(day, "DaySub", "chỉ tiêu 40 vàng", 20, TextAnchor.MiddleLeft, SoftInk,
             new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(70f, -46f), new Vector2(240f, 24f));
@@ -409,7 +409,7 @@ public class Hud : MonoBehaviour
                 overlayTitle.text = "BẾP TRƯỞNG GIỮA RỪNG THẲM";
                 overlayTitle.fontSize = 56;
                 overlayBody.text =
-                    "Con rồng Ignarok đòi món nợ 5 ngày.\n" +
+                    "Con rồng Ignarok đòi món nợ 3 ngày.\n" +
                     "Nấu ăn, bày món ra quầy và để khách tự lấy.\n\n" +
                     "Chỉ tiêu ngày 1: " + gm.QuotaForDay(1) + " vàng";
                 overlayHint.text = "WASD di chuyển  ·  E tương tác  ·  SPACE bắt đầu";
@@ -424,7 +424,7 @@ public class Hud : MonoBehaviour
                         ? "<color=#4E8A34>Đạt chỉ tiêu! Ignarok hài lòng.</color>"
                         : "<color=#B83A2A>Không đạt chỉ tiêu — mất 1 trái tim.</color>") +
                     "\n\nTổng tiền: " + gm.Money + " vàng  ·  " + gm.Score + " điểm";
-                overlayHint.text = "SPACE để sang ngày " + Mathf.Min(5, gm.Day + 1);
+                overlayHint.text = "SPACE để sang ngày " + Mathf.Min(3, gm.Day + 1);
                 break;
 
             case GameState.GameOver:
@@ -452,7 +452,7 @@ public class Hud : MonoBehaviour
         var gm = GameManager.I;
         if (gm == null) return;
 
-        dayText.text = "NGÀY " + gm.Day + "/5";
+        dayText.text = "NGÀY " + gm.Day + "/3";
         daySubText.text = "chỉ tiêu " + gm.QuotaForDay(gm.Day) + " vàng";
         moneyText.text = gm.Money.ToString();
         scoreText.text = gm.Score.ToString();

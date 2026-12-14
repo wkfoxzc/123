@@ -16,8 +16,8 @@ public class Order
 }
 
 /// <summary>
-/// Quản lý vòng chơi: 5 ngày, mỗi ngày có chỉ tiêu doanh thu, hết giờ thì tổng kết.
-/// Con rồng Ignarok cho con nợ 5 ngày để trả món nợ.
+/// Quản lý vòng chơi: 3 ngày, mỗi ngày có chỉ tiêu doanh thu, hết giờ thì tổng kết.
+/// Con rồng Ignarok cho con nợ 3 ngày để trả món nợ.
 /// </summary>
 public class GameManager : MonoBehaviour
 {
@@ -46,8 +46,11 @@ public class GameManager : MonoBehaviour
     public event Action OrdersChanged;
     public event Action<string> Toast;
 
-    static readonly int[] Quota = { 40, 60, 85, 110, 140 };
-    static readonly float[] DaySeconds = { 150f, 155f, 165f, 175f, 185f };
+    const int MaxDay = 3;
+    const string UnlockedDayKey = "BepTruong.UnlockedDay";
+
+    static readonly int[] Quota = { 40, 60, 85 };
+    static readonly float[] DaySeconds = { 150f, 155f, 165f };
 
     int moneyAtDayStart;
 
@@ -65,14 +68,14 @@ public class GameManager : MonoBehaviour
         {
             SkipTitle = false;
             State = GameState.Playing;
-            StartCoroutine(StartFirstDaySoon());
+            StartCoroutine(StartFirstDaySoon(ReadUnlockedDay()));
         }
     }
 
-    System.Collections.IEnumerator StartFirstDaySoon()
+    System.Collections.IEnumerator StartFirstDaySoon(int day)
     {
         yield return null;   // chờ HUD dựng xong trong Start của nó
-        BeginDay(1);
+        BeginDay(day);
     }
 
     void Update()
@@ -128,12 +131,14 @@ public class GameManager : MonoBehaviour
         Money = 0;
         Score = 0;
         Hearts = 3;
+        PlayerPrefs.SetInt(UnlockedDayKey, 1);
+        PlayerPrefs.Save();
         BeginDay(1);
     }
 
     public void BeginDay(int day)
     {
-        Day = Mathf.Clamp(day, 1, 5);
+        Day = Mathf.Clamp(day, 1, MaxDay);
         DayLength = DaySeconds[Day - 1];
         QuotaToday = Quota[Day - 1];
         TimeLeft = DayLength;
@@ -172,7 +177,19 @@ public class GameManager : MonoBehaviour
         if (!passed) Hearts = Mathf.Max(0, Hearts - 1);
 
         if (Hearts <= 0) State = GameState.GameOver;
-        else if (Day >= 5) State = passed ? GameState.Victory : GameState.GameOver;
+        else if (Day >= MaxDay)
+        {
+            State = passed ? GameState.Victory : GameState.GameOver;
+            SaveUnlockedDay(MaxDay);
+        }
+        else if (passed)
+        {
+            SaveUnlockedDay(Day + 1);
+        }
+        else
+        {
+            SaveUnlockedDay(Day);
+        }
 
         RaiseAll();
     }
@@ -204,6 +221,18 @@ public class GameManager : MonoBehaviour
     }
 
     public int QuotaForDay(int day) => Quota[Mathf.Clamp(day - 1, 0, Quota.Length - 1)];
+
+    static int ReadUnlockedDay()
+    {
+        return Mathf.Clamp(PlayerPrefs.GetInt(UnlockedDayKey, 1), 1, MaxDay);
+    }
+
+    static void SaveUnlockedDay(int day)
+    {
+        int unlocked = ReadUnlockedDay();
+        PlayerPrefs.SetInt(UnlockedDayKey, Mathf.Max(unlocked, Mathf.Clamp(day, 1, MaxDay)));
+        PlayerPrefs.Save();
+    }
 
     void RaiseAll()
     {

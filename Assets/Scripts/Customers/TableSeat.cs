@@ -6,7 +6,7 @@ public class TableSeat : MonoBehaviour
     public bool Taken;
     public SpriteRenderer chairRenderer;
 
-    /// <summary>Ẩn/hiện ghế — chỉ ẩn khi có khách đang ngồi để khách che trọn ghế.</summary>
+    /// <summary>Hiện/ẩn ghế khi cần dọn scene; ghế luôn được giữ hiển thị khi khách ngồi.</summary>
     public void SetChairVisible(bool visible)
     {
         if (chairRenderer != null) chairRenderer.enabled = visible;

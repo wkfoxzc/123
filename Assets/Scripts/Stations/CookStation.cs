@@ -11,10 +11,15 @@ public class CookStation : StationBase
     Item item;
     float timer;
     int state; // 0 trống | 1 đang nấu | 2 chín | 3 cháy
+    FireFx fireFx;
 
     void Start()
     {
         BuildViews(0.55f, 1.5f);
+        fireFx = fxView.gameObject.AddComponent<FireFx>();
+        fireFx.Configure(
+            new[] { Art.Get("fx_flame_0"), Art.Get("fx_flame_1"), Art.Get("fx_flame_2") },
+            Art.Get("fx_smoke"));
     }
 
     void Update()
@@ -96,23 +101,18 @@ public class CookStation : StationBase
         if (item == null || state == 3)
         {
             SetBar(0f);
-            if (fxView != null) fxView.enabled = state == 3;
+            if (state == 3 && fireFx != null) fireFx.Play(true);
+            else if (fireFx != null) fireFx.Stop();
         }
         else if (state == 1)
         {
             SetBar(timer / cookTime);
-            if (fxView != null)
-            {
-                fxView.sprite = Art.Get("fx_flame");
-                fxView.enabled = true;
-                float s = 0.85f + Mathf.Sin(Time.time * 18f) * 0.15f;
-                fxView.transform.localScale = new Vector3(s, s, 1f);
-            }
+            if (fireFx != null) fireFx.Play(false);
         }
         else
         {
             SetBar(1f);
-            if (fxView != null) fxView.enabled = false;
+            if (fireFx != null) fireFx.Stop();
         }
     }
 }
